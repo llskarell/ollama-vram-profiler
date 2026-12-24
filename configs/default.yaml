@@ -1,0 +1,26 @@
+# 경로는 이 파일이 아니라 명령을 실행한 폴더 기준입니다.
+models: [llama3.2:3b]
+matrix:
+  num_ctx: [2048, 4096, 8192]
+  flash_attention: [false, true]
+  kv_cache_type: [f16, q8_0, q4_0]   # q8_0/q4_0 + flash_attention=false 조합은 건너뜀
+prompts:
+  - prompts/short_qa.txt
+  - prompts/long_ctx_code.txt
+run:
+  warm_runs: 2          # 콜드 1회 뒤에 실행할 웜 런 횟수
+  num_predict: 128
+  seed: 42
+  temperature: 0
+  timeout_s: 300        # 요청 1건의 제한 시간
+  cooldown_s: 3         # 모델 언로드 후 대기
+  unload: true          # false면 케이스 사이에 모델을 남겨 둠 (측정값이 섞일 수 있음)
+server:
+  binary: ollama
+  host: 127.0.0.1
+  port: 11500           # 기본 Ollama(11434)와 겹치지 않게
+  models_dir: null      # 서버가 모델을 못 찾으면 지정 (OLLAMA_MODELS)
+  startup_timeout_s: 60
+gpu:
+  index: 0
+  interval_ms: 200
